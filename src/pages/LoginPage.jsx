@@ -7,6 +7,17 @@ import {
   validateSingleField,
 } from "../utils/validation";
 
+const DEMO_USERS = {
+  admin: {
+    email: "admin@example.com",
+    password: "admin1234",
+  },
+  user: {
+    email: "user@example.com",
+    password: "user1234",
+  },
+};
+
 const fieldErrorStyle = {
   color: "var(--danger-text)",
   fontSize: "12px",
@@ -20,8 +31,8 @@ const invalidInputStyle = {
 };
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("admin@example.com");
-  const [password, setPassword] = useState("123456");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [selectedRole, setSelectedRole] = useState("admin");
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
@@ -68,12 +79,19 @@ export default function LoginPage() {
       return;
     }
 
-    if (selectedRole !== "admin" && selectedRole !== "user") {
-      setError("Выберите корректную роль пользователя.");
+    const expectedUser = DEMO_USERS[selectedRole];
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (
+      !expectedUser ||
+      normalizedEmail !== expectedUser.email ||
+      password !== expectedUser.password
+    ) {
+      setError("Неверная почта, пароль или роль.");
       return;
     }
 
-    login(email.trim(), selectedRole);
+    login(expectedUser.email, selectedRole);
     navigate(redirectTo, { replace: true });
   };
 
@@ -109,6 +127,7 @@ export default function LoginPage() {
             <input
               id="email"
               type="email"
+              placeholder="name@example.com"
               maxLength={FIELD_MAX_LENGTHS.email}
               value={email}
               style={fieldErrors.email ? invalidInputStyle : undefined}
@@ -130,6 +149,7 @@ export default function LoginPage() {
             <input
               id="password"
               type="password"
+              placeholder="Введите пароль"
               maxLength={FIELD_MAX_LENGTHS.password}
               value={password}
               style={fieldErrors.password ? invalidInputStyle : undefined}
@@ -151,7 +171,10 @@ export default function LoginPage() {
             <select
               id="role"
               value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value)}
+              onChange={(e) => {
+                setSelectedRole(e.target.value);
+                setError("");
+              }}
               style={{
                 width: "100%",
                 padding: "10px 12px",
