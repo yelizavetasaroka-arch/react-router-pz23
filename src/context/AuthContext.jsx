@@ -1,71 +1,51 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { decryptCredentials, encryptCredentials } from "../utils/demoCrypto";
+import { createContext, useContext, useState } from "react";
+import { hashValue } from "../utils/demoCrypto";
 
 const AuthContext = createContext(null);
 const AUTH_STORAGE_KEY = "server_monitor_auth";
 const ROLE_STORAGE_KEY = "server_monitor_role";
-const USER_STORAGE_KEY = "server_monitor_user";
+const USER_HASH_STORAGE_KEY = "server_monitor_user_hash";
+const PASS_HASH_STORAGE_KEY = "server_monitor_pass_hash";
 
 export function AuthProvider({ children }) {
   const [isAuth, setIsAuth] = useState(
     () => localStorage.getItem(AUTH_STORAGE_KEY) === "true"
   );
   const [userEmail, setUserEmail] = useState("");
-  const [userPassword, setUserPassword] = useState("");
+  const [emailHash, setEmailHash] = useState(
+    () => localStorage.getItem(USER_HASH_STORAGE_KEY) || ""
+  );
+  const [passwordHash, setPasswordHash] = useState(
+    () => localStorage.getItem(PASS_HASH_STORAGE_KEY) || ""
+  );
   const [role, setRole] = useState(
     () => localStorage.getItem(ROLE_STORAGE_KEY) || "user"
   );
 
-  useEffect(() => {
-    let active = true;
-
-    async function restoreSession() {
-      if (localStorage.getItem(AUTH_STORAGE_KEY) !== "true") return;
-      const encryptedUser = localStorage.getItem(USER_STORAGE_KEY);
-      if (!encryptedUser) return;
-
-      try {
-        const decrypted = await decryptCredentials(encryptedUser);
-        if (!active) return;
-        if (decrypted?.email) setUserEmail(decrypted.email);
-        if (decrypted?.password) setUserPassword(decrypted.password);
-      } catch {
-        if (!active) return;
-        localStorage.removeItem(AUTH_STORAGE_KEY);
-        localStorage.removeItem(USER_STORAGE_KEY);
-        localStorage.removeItem(ROLE_STORAGE_KEY);
-        setUserEmail("");
-        setUserPassword("");
-        setRole("user");
-        setIsAuth(false);
-      }
-    }
-
-    restoreSession();
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const login = async (email = "", nextRole = "user", password = "") => {
-    const encryptedCredentials = await encryptCredentials({ email, password });
+    const nextEmailHash = await hashValue(email);
+    const nextPasswordHash = await hashValue(password);
 
     localStorage.setItem(AUTH_STORAGE_KEY, "true");
-    localStorage.setItem(USER_STORAGE_KEY, encryptedCredentials);
+    localStorage.setItem(USER_HASH_STORAGE_KEY, nextEmailHash);
+    localStorage.setItem(PASS_HASH_STORAGE_KEY, nextPasswordHash);
     localStorage.setItem(ROLE_STORAGE_KEY, nextRole);
 
     setUserEmail(email);
-    setUserPassword(password);
+    setEmailHash(nextEmailHash);
+    setPasswordHash(nextPasswordHash);
     setRole(nextRole);
     setIsAuth(true);
   };
 
   const logout = () => {
     localStorage.removeItem(AUTH_STORAGE_KEY);
-    localStorage.removeItem(USER_STORAGE_KEY);
+    localStorage.removeItem(USER_HASH_STORAGE_KEY);
+    localStorage.removeItem(PASS_HASH_STORAGE_KEY);
     localStorage.removeItem(ROLE_STORAGE_KEY);
     setUserEmail("");
-    setUserPassword("");
+    setEmailHash("");
+    setPasswordHash("");
     setRole("user");
     setIsAuth(false);
   };
@@ -75,7 +55,8 @@ export function AuthProvider({ children }) {
       value={{
         isAuth,
         userEmail,
-        userPassword,
+        emailHash,
+        passwordHash,
         role,
         isAdmin: role === "admin",
         login,

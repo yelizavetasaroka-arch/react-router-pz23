@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { hashValue } from "../utils/demoCrypto";
 import {
   FIELD_MAX_LENGTHS,
   capInputLength,
@@ -82,10 +83,19 @@ export default function LoginPage() {
     const expectedUser = DEMO_USERS[selectedRole];
     const normalizedEmail = email.trim().toLowerCase();
 
+    if (!expectedUser) {
+      setError("Неверная почта, пароль или роль.");
+      return;
+    }
+
+    const inputEmailHash = await hashValue(normalizedEmail);
+    const inputPassHash = await hashValue(password);
+    const expectedEmailHash = await hashValue(expectedUser.email);
+    const expectedPassHash = await hashValue(expectedUser.password);
+
     if (
-      !expectedUser ||
-      normalizedEmail !== expectedUser.email ||
-      password !== expectedUser.password
+      inputEmailHash !== expectedEmailHash ||
+      inputPassHash !== expectedPassHash
     ) {
       setError("Неверная почта, пароль или роль.");
       return;
