@@ -62,7 +62,7 @@ export default function LoginPage() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -91,7 +91,7 @@ export default function LoginPage() {
       return;
     }
 
-    login(expectedUser.email, selectedRole);
+    await login(expectedUser.email, selectedRole, password);
     navigate(redirectTo, { replace: true });
   };
 
