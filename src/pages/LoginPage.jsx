@@ -1,127 +1,94 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { hashValue } from "../utils/demoCrypto";
+import { registerUser, verifyUserCredentials } from "../data/usersStore";
 import {
   FIELD_MAX_LENGTHS,
   capInputLength,
   validateSingleField,
 } from "../utils/validation";
 
-const DEMO_USERS = {
-  admin: {
-    email: "admin@example.com",
-    password: "admin1234",
-  },
-  user: {
-    email: "user@example.com",
-    password: "user1234",
-  },
-};
-
-const fieldErrorStyle = {
-  color: "var(--danger-text)",
-  fontSize: "12px",
-  marginTop: "5px",
-  fontWeight: 500,
-};
-
-const invalidInputStyle = {
-  borderColor: "#dc2626",
-  boxShadow: "0 0 0 3px rgba(220, 38, 38, 0.12)",
-};
-
 export default function LoginPage() {
+  const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [selectedRole, setSelectedRole] = useState("admin");
-  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const redirectTo = location.state?.from?.pathname || "/dashboard";
-
-  const handleEmailChange = (raw) => {
-    const capped = capInputLength("email", raw);
-    setEmail(capped);
-    setError("");
-    setFieldErrors((prev) => ({
-      ...prev,
-      email: validateSingleField("email", capped),
-    }));
-  };
-
-  const handlePasswordChange = (raw) => {
-    const capped = capInputLength("password", raw);
-    setPassword(capped);
-    setError("");
-    setFieldErrors((prev) => ({
-      ...prev,
-      password: validateSingleField("password", capped),
-    }));
-  };
+  const redirectTo = location.state?.from?.pathname || "/profile";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setInfo("");
 
     const emailErr = validateSingleField("email", email);
     const passErr = validateSingleField("password", password);
-    setFieldErrors({ email: emailErr, password: passErr });
-
-    if (emailErr) {
-      setError(emailErr);
-      return;
-    }
-    if (passErr) {
-      setError(passErr);
+    if (emailErr || passErr) {
+      setError(emailErr || passErr);
       return;
     }
 
-    const expectedUser = DEMO_USERS[selectedRole];
-    const normalizedEmail = email.trim().toLowerCase();
-
-    if (!expectedUser) {
-      setError("Неверная почта, пароль или роль.");
+    if (mode === "register") {
+      const created = await registerUser({ email, password });
+      if (!created.ok) {
+        setError(created.error);
+        return;
+      }
+      setMode("login");
+      setPassword("");
+      setInfo("Пользователь сохранён в users.json. Теперь войдите.");
       return;
     }
 
-    const inputEmailHash = await hashValue(normalizedEmail);
-    const inputPassHash = await hashValue(password);
-    const expectedEmailHash = await hashValue(expectedUser.email);
-    const expectedPassHash = await hashValue(expectedUser.password);
-
-    if (
-      inputEmailHash !== expectedEmailHash ||
-      inputPassHash !== expectedPassHash
-    ) {
-      setError("Неверная почта, пароль или роль.");
+    const check = await verifyUserCredentials({ email, password });
+    if (!check.ok) {
+      setError("Неверная почта или пароль.");
       return;
     }
 
-    await login(expectedUser.email, selectedRole, password);
+    await login(check.email, check.role, password);
     navigate(redirectTo, { replace: true });
   };
 
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Вход в панель управления</h1>
-        <p className="page-subtitle">
-          Аутентификация открывает доступ к защищённым маршрутам приложения.
-        </p>
+        <h1 className="page-title">
+          {mode === "login" ? "Вход" : "Регистрация"}
+        </h1>
       </div>
 
       <div className="login-card">
-        {location.state?.from?.pathname && (
-          <div className="notice">
-            Для доступа к <strong>{location.state.from.pathname}</strong>{" "}
-            необходимо выполнить вход.
-          </div>
-        )}
+        <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
+          <button
+            type="button"
+            className={`btn ${mode === "login" ? "btn-primary" : ""}`}
+            onClick={() => {
+              setMode("login");
+              setError("");
+              setInfo("");
+            }}
+          >
+            Вход
+          </button>
+          <button
+            type="button"
+            className={`btn ${mode === "register" ? "btn-primary" : ""}`}
+            onClick={() => {
+              setMode("register");
+              setError("");
+              setInfo("");
+            }}
+          >
+            Регистрация
+          </button>
+        </div>
 
+        {info && <div className="notice">{info}</div>}
         {error && (
           <div
             className="notice"
@@ -137,21 +104,10 @@ export default function LoginPage() {
             <input
               id="email"
               type="email"
-              placeholder="name@example.com"
               maxLength={FIELD_MAX_LENGTHS.email}
               value={email}
-              style={fieldErrors.email ? invalidInputStyle : undefined}
-              onChange={(e) => handleEmailChange(e.target.value)}
-              onBlur={() =>
-                setFieldErrors((prev) => ({
-                  ...prev,
-                  email: validateSingleField("email", email),
-                }))
-              }
+              onChange={(e) => setEmail(capInputLength("email", e.target.value))}
             />
-            {fieldErrors.email && (
-              <div style={fieldErrorStyle}>{fieldErrors.email}</div>
-            )}
           </div>
 
           <div className="field">
@@ -159,52 +115,16 @@ export default function LoginPage() {
             <input
               id="password"
               type="password"
-              placeholder="Введите пароль"
               maxLength={FIELD_MAX_LENGTHS.password}
               value={password}
-              style={fieldErrors.password ? invalidInputStyle : undefined}
-              onChange={(e) => handlePasswordChange(e.target.value)}
-              onBlur={() =>
-                setFieldErrors((prev) => ({
-                  ...prev,
-                  password: validateSingleField("password", password),
-                }))
+              onChange={(e) =>
+                setPassword(capInputLength("password", e.target.value))
               }
             />
-            {fieldErrors.password && (
-              <div style={fieldErrorStyle}>{fieldErrors.password}</div>
-            )}
           </div>
 
-          <div className="field">
-            <label htmlFor="role">Роль в системе</label>
-            <select
-              id="role"
-              value={selectedRole}
-              onChange={(e) => {
-                setSelectedRole(e.target.value);
-                setError("");
-              }}
-              style={{
-                width: "100%",
-                padding: "10px 12px",
-                borderRadius: "8px",
-                border: "1px solid var(--border)",
-                fontSize: "14px",
-                background: "var(--surface)",
-              }}
-            >
-              <option value="admin">Администратор (admin)</option>
-              <option value="user">Оператор / пользователь (user)</option>
-            </select>
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: "100%" }}
-          >
-            Войти
+          <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
+            {mode === "login" ? "Войти" : "Зарегистрироваться"}
           </button>
         </form>
       </div>

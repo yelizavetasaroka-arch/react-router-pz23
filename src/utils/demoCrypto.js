@@ -10,3 +10,8 @@ export async function hashValue(value) {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
   return toHex(digest);
 }
+
+export async function hashCredentials({ email, password }) {
+  const normalizedEmail = (email || "").trim().toLowerCase();
+  return hashValue(`${normalizedEmail}:${password ?? ""}`);
+}
