@@ -1,11 +1,15 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { usePreferences } from "../context/PreferencesContext";
+import { useWatchlist } from "../context/WatchlistContext";
 
 const getNavClass = ({ isActive }) =>
   isActive ? "nav-link is-active" : "nav-link";
 
 export default function Layout() {
   const { isAuth, userEmail, logout } = useAuth();
+  const { theme, toggleTheme, lang, setLang, t } = usePreferences();
+  const { watchlist } = useWatchlist();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -19,25 +23,41 @@ export default function Layout() {
         <div className="topbar-inner">
           <Link to="/" className="brand">
             <span className="brand-dot" />
-            <span>ServerPulse Monitor</span>
+            <span>{t.brand}</span>
           </Link>
 
           <nav className="nav-list" aria-label="Основная навигация">
             <NavLink to="/" end className={getNavClass}>
-              Главная
+              {t.home}
             </NavLink>
             <NavLink to="/catalog" className={getNavClass}>
-              Каталог
+              {t.catalog}
             </NavLink>
             <NavLink to="/about" className={getNavClass}>
-              О проекте
+              {t.about}
             </NavLink>
             <NavLink to="/dashboard" className={getNavClass}>
-              Панель управления
+              {t.dashboard} ({watchlist.length})
             </NavLink>
           </nav>
 
           <div className="auth-controls">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={toggleTheme}
+            >
+              {theme === "light" ? t.themeDark : t.themeLight}
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setLang((prev) => (prev === "ru" ? "en" : "ru"))}
+            >
+              {lang.toUpperCase()}
+            </button>
+
             {isAuth ? (
               <>
                 <span className="auth-status">{userEmail}</span>
@@ -46,12 +66,12 @@ export default function Layout() {
                   className="btn btn-secondary"
                   onClick={handleLogout}
                 >
-                  Выйти
+                  {t.logout}
                 </button>
               </>
             ) : (
               <NavLink to="/login" className="btn btn-primary">
-                Войти
+                {t.login}
               </NavLink>
             )}
           </div>

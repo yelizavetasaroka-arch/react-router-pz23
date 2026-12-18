@@ -1,9 +1,13 @@
 import { Link, useParams } from "react-router-dom";
 import { useServers } from "../context/ServersContext";
+import { usePreferences } from "../context/PreferencesContext";
+import { useWatchlist } from "../context/WatchlistContext";
 
 export default function CatalogItemPage() {
   const { id } = useParams();
   const { servers } = useServers();
+  const { t } = usePreferences();
+  const { watchlist, dispatch } = useWatchlist();
   const server = servers.find((item) => item.id === id);
 
   if (!server) {
@@ -19,6 +23,16 @@ export default function CatalogItemPage() {
       </div>
     );
   }
+
+  const isSaved = watchlist.some((item) => item.id === server.id);
+
+  const handleToggleWatchlist = () => {
+    if (isSaved) {
+      dispatch({ type: "REMOVE_ITEM", payload: server.id });
+    } else {
+      dispatch({ type: "ADD_ITEM", payload: server });
+    }
+  };
 
   return (
     <div>
@@ -74,9 +88,20 @@ export default function CatalogItemPage() {
           </div>
         </div>
 
-        <Link to="/catalog" className="btn btn-secondary">
-          Назад к каталогу
-        </Link>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <button
+            type="button"
+            className={`btn btn-secondary ${isSaved ? "is-saved" : ""}`}
+            onClick={handleToggleWatchlist}
+            style={{ padding: "8px 12px" }}
+          >
+            <span>{isSaved ? "♥" : "♡"}</span>
+            <span>{isSaved ? t.removeFromWatchlist : t.addToWatchlist}</span>
+          </button>
+          <Link to="/catalog" className="btn btn-secondary">
+            Назад к каталогу
+          </Link>
+        </div>
       </div>
 
       <div className="card">
