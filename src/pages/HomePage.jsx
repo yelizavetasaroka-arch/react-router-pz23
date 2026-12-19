@@ -1,25 +1,24 @@
 import { Link } from "react-router-dom";
 import { useServers } from "../context/ServersContext";
+import { usePreferences } from "../context/PreferencesContext";
 
 export default function HomePage() {
   const { servers } = useServers();
+  const { t } = usePreferences();
   const activeCount = servers.filter((s) => s.status === "active").length;
   const alertsCount = servers.filter((s) => s.status !== "active").length;
 
   return (
     <div>
       <section className="hero-card">
-        <h1>Контроль состояния серверной инфраструктуры</h1>
-        <p>
-          Единая панель наблюдения за узлами, загрузкой вычислительных ресурсов
-          и статусами сервисов с клиентской маршрутизацией на React Router v6.
-        </p>
+        <h1>{t.heroTitle}</h1>
+        <p>{t.heroSubtitle}</p>
         <div className="hero-actions">
           <Link to="/catalog" className="btn btn-primary">
-            Открыть каталог серверов
+            {t.openCatalog}
           </Link>
           <Link to="/dashboard" className="btn btn-secondary">
-            Перейти в панель управления
+            {t.openDashboard}
           </Link>
         </div>
       </section>
@@ -27,14 +26,14 @@ export default function HomePage() {
       <section className="grid-3">
         <div className="card">
           <div className="server-meta" style={{ marginBottom: 6 }}>
-            Всего узлов
+            {t.totalNodes}
           </div>
           <div style={{ fontSize: 28, fontWeight: 700 }}>{servers.length}</div>
         </div>
 
         <div className="card">
           <div className="server-meta" style={{ marginBottom: 6 }}>
-            Стабильная работа
+            {t.stableWork}
           </div>
           <div style={{ fontSize: 28, fontWeight: 700, color: "#166534" }}>
             {activeCount}
@@ -43,7 +42,7 @@ export default function HomePage() {
 
         <div className="card">
           <div className="server-meta" style={{ marginBottom: 6 }}>
-            Требуют внимания
+            {t.needAttention}
           </div>
           <div style={{ fontSize: 28, fontWeight: 700, color: "#991b1b" }}>
             {alertsCount}

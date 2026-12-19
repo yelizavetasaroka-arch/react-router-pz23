@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useServers } from "../context/ServersContext";
+import { usePreferences } from "../context/PreferencesContext";
 import {
   FIELD_MAX_LENGTHS,
   capInputLength,
@@ -22,6 +23,7 @@ const invalidInputStyle = {
 
 export default function AddServerForm() {
   const { addServer } = useServers();
+  const { t } = usePreferences();
   const navigate = useNavigate();
 
   const [values, setValues] = useState({
@@ -92,13 +94,13 @@ export default function AddServerForm() {
     <div className="card" style={{ marginBottom: 20 }}>
       <div className="card-top">
         <div>
-          <h2 style={{ margin: 0, fontSize: 18 }}>Добавить сервер</h2>
+          <h2 style={{ margin: 0, fontSize: 18 }}>{t.addServerTitle}</h2>
           <p style={{ color: "var(--muted)", margin: "4px 0 0", fontSize: 14 }}>
-            Доступно только для роли <strong>admin</strong>. Узел сразу появится в
-            каталоге.
+            {t.addServerSubtitleBefore} <strong>admin</strong>.{" "}
+            {t.addServerSubtitleAfter}
           </p>
         </div>
-        <span className="badge badge-ok">Admin only</span>
+        <span className="badge badge-ok">{t.adminOnly}</span>
       </div>
 
       {formError && (
@@ -128,13 +130,15 @@ export default function AddServerForm() {
             flexWrap: "wrap",
           }}
         >
-          <span>Сервер добавлен в каталог (ID: {createdId}).</span>
+          <span>
+            {t.serverAddedNotice} {createdId}).
+          </span>
           <button
             type="button"
             className="btn btn-secondary"
             onClick={() => navigate(`/catalog/${createdId}`)}
           >
-            Открыть карточку
+            {t.openCard}
           </button>
         </div>
       )}
@@ -142,7 +146,7 @@ export default function AddServerForm() {
       <form onSubmit={handleSubmit} noValidate style={{ marginTop: 16 }}>
         <div className="grid-2">
           <div className="field">
-            <label htmlFor="srv-name">Имя узла</label>
+            <label htmlFor="srv-name">{t.nodeName}</label>
             <input
               id="srv-name"
               type="text"
@@ -159,7 +163,7 @@ export default function AddServerForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="srv-ip">IP-адрес</label>
+            <label htmlFor="srv-ip">{t.ipAddress}</label>
             <input
               id="srv-ip"
               type="text"
@@ -176,7 +180,7 @@ export default function AddServerForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="srv-os">Операционная система</label>
+            <label htmlFor="srv-os">{t.osLabel}</label>
             <input
               id="srv-os"
               type="text"
@@ -192,7 +196,7 @@ export default function AddServerForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="srv-region">Регион</label>
+            <label htmlFor="srv-region">{t.region}</label>
             <input
               id="srv-region"
               type="text"
@@ -208,7 +212,7 @@ export default function AddServerForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="srv-cpu">Начальный CPU (%)</label>
+            <label htmlFor="srv-cpu">{t.initialCpu}</label>
             <input
               id="srv-cpu"
               type="text"
@@ -225,7 +229,7 @@ export default function AddServerForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="srv-ram">Начальный RAM (%)</label>
+            <label htmlFor="srv-ram">{t.initialRam}</label>
             <input
               id="srv-ram"
               type="text"
@@ -242,7 +246,7 @@ export default function AddServerForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="srv-disk">Начальный Disk (%)</label>
+            <label htmlFor="srv-disk">{t.initialDisk}</label>
             <input
               id="srv-disk"
               type="text"
@@ -259,7 +263,7 @@ export default function AddServerForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="srv-net">Сетевой трафик (Kbps)</label>
+            <label htmlFor="srv-net">{t.networkKbpsLabel}</label>
             <input
               id="srv-net"
               type="text"
@@ -277,7 +281,7 @@ export default function AddServerForm() {
         </div>
 
         <button type="submit" className="btn btn-primary">
-          Добавить сервер
+          {t.addServerBtn}
         </button>
       </form>
     </div>

@@ -3,24 +3,28 @@ import { serversData } from "../data/servers";
 
 const ServersContext = createContext(null);
 
-function resolveStatus(cpu) {
-  if (cpu >= 85) {
-    return { status: "critical", statusLabel: "Критическая нагрузка" };
-  }
-  if (cpu >= 70) {
-    return { status: "warning", statusLabel: "Повышенная нагрузка" };
-  }
-  return { status: "active", statusLabel: "Активен" };
+export function resolveStatusKey(cpu) {
+  if (cpu >= 85) return "critical";
+  if (cpu >= 70) return "warning";
+  return "active";
+}
+
+export function getStatusLabel(status, t) {
+  if (status === "critical") return t.statusCritical;
+  if (status === "warning") return t.statusWarning;
+  return t.statusActive;
 }
 
 export function ServersProvider({ children }) {
   const [servers, setServers] = useState(() =>
     serversData.map((server) => ({
       ...server,
+      status: resolveStatusKey(Number(server.cpu || 0)),
       metricsHistory: [
         {
           id: `${server.id}-init`,
-          timestamp: "Исходный замер",
+          timestampKey: "initial",
+          timestamp: null,
           cpu: server.cpu,
           ram: server.ram,
           disk: server.disk,
@@ -35,9 +39,9 @@ export function ServersProvider({ children }) {
     const nextRam = Number(ram);
     const nextDisk = Number(disk);
     const nextNet = Number(networkKbps);
-    const { status, statusLabel } = resolveStatus(nextCpu);
+    const status = resolveStatusKey(nextCpu);
 
-    const timeLabel = new Date().toLocaleTimeString("ru-RU", {
+    const timeLabel = new Date().toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
@@ -63,7 +67,6 @@ export function ServersProvider({ children }) {
           disk: nextDisk,
           networkKbps: nextNet,
           status,
-          statusLabel,
           metricsHistory: [newEntry, ...server.metricsHistory],
         };
       })
@@ -75,28 +78,30 @@ export function ServersProvider({ children }) {
     const nextRam = Number(ram);
     const nextDisk = Number(disk);
     const nextNet = Number(networkKbps);
-    const { status, statusLabel } = resolveStatus(nextCpu);
+    const status = resolveStatusKey(nextCpu);
 
-    const newId = String(
-      servers.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1
-    );
+    const newId = `srv-${Date.now()}`;
+    const timeLabel = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
 
-    const newServer = {
+    const created = {
       id: newId,
       name: name.trim(),
       ip: ip.trim(),
-      os: os.trim() || "Ubuntu 24.04 LTS",
-      region: region.trim() || "eu-central-1a",
+      os: os.trim(),
+      region: region.trim(),
       cpu: nextCpu,
       ram: nextRam,
       disk: nextDisk,
       networkKbps: nextNet,
       status,
-      statusLabel,
       metricsHistory: [
         {
           id: `${newId}-init`,
-          timestamp: "Первичный замер",
+          timestamp: timeLabel,
           cpu: nextCpu,
           ram: nextRam,
           disk: nextDisk,
@@ -105,52 +110,27 @@ export function ServersProvider({ children }) {
       ],
     };
 
-    setServers((prev) => [...prev, newServer]);
-    return newServer;
+    setServers((prev) => [created, ...prev]);
+    return created;
   };
 
-  const updateServer = (
-    serverId,
-    { name, ip, os, region, cpu, ram, disk, networkKbps }
-  ) => {
-    const nextCpu = Number(cpu);
-    const nextRam = Number(ram);
-    const nextDisk = Number(disk);
-    const nextNet = Number(networkKbps);
-    const { status, statusLabel } = resolveStatus(nextCpu);
-
-    const timeLabel = new Date().toLocaleTimeString("ru-RU", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-
+  const updateServer = (serverId, patch) => {
     setServers((prev) =>
       prev.map((server) => {
         if (server.id !== serverId) return server;
-
-        const historyEntry = {
-          id: `${server.id}-${Date.now()}`,
-          timestamp: `Обновлено (${timeLabel})`,
-          cpu: nextCpu,
-          ram: nextRam,
-          disk: nextDisk,
-          networkKbps: nextNet,
-        };
-
+        const nextCpu =
+          patch.cpu !== undefined ? Number(patch.cpu) : server.cpu;
         return {
           ...server,
-          name: name.trim(),
-          ip: ip.trim(),
-          os: os.trim() || server.os,
-          region: region.trim() || server.region,
+          ...patch,
           cpu: nextCpu,
-          ram: nextRam,
-          disk: nextDisk,
-          networkKbps: nextNet,
-          status,
-          statusLabel,
-          metricsHistory: [historyEntry, ...server.metricsHistory],
+          ram: patch.ram !== undefined ? Number(patch.ram) : server.ram,
+          disk: patch.disk !== undefined ? Number(patch.disk) : server.disk,
+          networkKbps:
+            patch.networkKbps !== undefined
+              ? Number(patch.networkKbps)
+              : server.networkKbps,
+          status: resolveStatusKey(nextCpu),
         };
       })
     );
@@ -162,7 +142,13 @@ export function ServersProvider({ children }) {
 
   return (
     <ServersContext.Provider
-      value={{ servers, addMetric, addServer, updateServer, deleteServer }}
+      value={{
+        servers,
+        addMetric,
+        addServer,
+        updateServer,
+        deleteServer,
+      }}
     >
       {children}
     </ServersContext.Provider>
@@ -170,5 +156,9 @@ export function ServersProvider({ children }) {
 }
 
 export function useServers() {
-  return useContext(ServersContext);
+  const ctx = useContext(ServersContext);
+  if (!ctx) {
+    throw new Error("useServers must be used inside ServersProvider");
+  }
+  return ctx;
 }

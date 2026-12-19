@@ -15,8 +15,8 @@ export default function DashboardPage() {
       <div className="page-header">
         <h1 className="page-title">{t.dashboard}</h1>
         <p className="page-subtitle">
-          Защищённый маршрут <code>/dashboard</code> · пользователь:{" "}
-          <strong>{userEmail}</strong> · роль: <strong>{role}</strong>
+          {t.dashboardSubtitlePrefix} <code>/dashboard</code> · {t.userLabel}:{" "}
+          <strong>{userEmail}</strong> · {t.roleLabel}: <strong>{role}</strong>
         </p>
       </div>
 
@@ -32,7 +32,7 @@ export default function DashboardPage() {
               className="btn btn-secondary btn-sm"
               onClick={() => dispatch({ type: "CLEAR" })}
             >
-              Очистить
+              {t.clearWatchlist}
             </button>
           )}
         </div>
@@ -40,7 +40,7 @@ export default function DashboardPage() {
         {watchlist.length === 0 ? (
           <p className="page-subtitle" style={{ marginBottom: 0 }}>
             {t.emptyWatchlist}{" "}
-            <Link to="/catalog">Перейти в каталог</Link>
+            <Link to="/catalog">{t.goToCatalog}</Link>
           </p>
         ) : (
           <div className="watchlist-grid">
@@ -79,9 +79,9 @@ export default function DashboardPage() {
         <AddServerForm />
       ) : (
         <div className="notice">
-          Режим просмотра и добавления замеров (роль <strong>user</strong>).
-          Создание, изменение и удаление узлов доступны для роли{" "}
-          <strong>admin</strong>.
+          {t.userRoleNoticeBefore} <strong>user</strong>
+          {t.userRoleNoticeMid} <strong>admin</strong>
+          {t.userRoleNoticeAfter}
         </div>
       )}
 

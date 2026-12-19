@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useServers } from "../context/ServersContext";
+import { getStatusLabel, useServers } from "../context/ServersContext";
+import { usePreferences } from "../context/PreferencesContext";
 import {
   FIELD_MAX_LENGTHS,
   capInputLength,
@@ -23,14 +24,13 @@ const invalidInputStyle = {
 
 export default function ServerManagementList({ canManage }) {
   const { servers, addMetric, updateServer, deleteServer } = useServers();
+  const { t } = usePreferences();
 
-  // Состояние редактирования узла
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState(null);
   const [editErrors, setEditErrors] = useState({});
   const [editFormError, setEditFormError] = useState("");
 
-  // Состояние добавления метрики для конкретного узла
   const [metricServerId, setMetricServerId] = useState(null);
   const [metricDraft, setMetricDraft] = useState({
     cpu: "65.0",
@@ -108,7 +108,7 @@ export default function ServerManagementList({ canManage }) {
     setEditingId(null);
     setEditDraft(null);
     setEditErrors({});
-    setNotice(`Узел «${values.name}» обновлён.`);
+    setNotice(t.nodeUpdatedNotice(values.name));
   };
 
   const openMetricBox = (server) => {
@@ -156,25 +156,26 @@ export default function ServerManagementList({ canManage }) {
     addMetric({ serverId: server.id, ...values });
     setMetricServerId(null);
     setMetricErrors({});
-    setNotice(`Добавлен новый замер для «${server.name}».`);
+    setNotice(t.metricAddedNotice(server.name));
   };
 
   const handleDelete = (server) => {
-    if (!window.confirm(`Удалить сервер «${server.name}» (${server.ip})?`)) {
+    if (!window.confirm(t.deleteConfirm(server.name, server.ip))) {
       return;
     }
     if (editingId === server.id) cancelEdit();
     if (metricServerId === server.id) setMetricServerId(null);
     deleteServer(server.id);
-    setNotice(`Сервер «${server.name}» удалён.`);
+    setNotice(t.nodeDeletedNotice(server.name));
   };
 
   return (
     <div className="card" style={{ marginBottom: 20 }}>
-      <h2 style={{ marginTop: 0, fontSize: 18 }}>Список серверов (CRUD)</h2>
+      <h2 style={{ marginTop: 0, fontSize: 18 }}>{t.crudTitle}</h2>
       <p style={{ color: "var(--muted)", marginTop: 4, marginBottom: 16 }}>
-        Добавление замеров доступно всем авторизованным пользователям;
-        изменение и удаление — только администратору (<code>admin</code>).
+        {t.crudSubtitleBefore}
+        <code>admin</code>
+        {t.crudSubtitleAfter}
       </p>
 
       {notice && (
@@ -188,7 +189,7 @@ export default function ServerManagementList({ canManage }) {
 
       {servers.length === 0 ? (
         <p style={{ color: "var(--muted)", marginBottom: 0 }}>
-          Серверов пока нет. Добавьте узел в форме выше.
+          {t.emptyServers}
         </p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -219,9 +220,10 @@ export default function ServerManagementList({ canManage }) {
                         marginTop: 4,
                       }}
                     >
-                      CPU: <strong>{server.cpu}%</strong> · RAM:{" "}
-                      <strong>{server.ram}%</strong> · Disk:{" "}
-                      <strong>{server.disk}%</strong> · {server.statusLabel}
+                      {t.cpu}: <strong>{server.cpu}%</strong> · {t.ram}:{" "}
+                      <strong>{server.ram}%</strong> · {t.diskShort}:{" "}
+                      <strong>{server.disk}%</strong> ·{" "}
+                      {getStatusLabel(server.status, t)}
                     </div>
                   </div>
 
@@ -230,7 +232,7 @@ export default function ServerManagementList({ canManage }) {
                       to={`/catalog/${server.id}`}
                       className="btn btn-secondary"
                     >
-                      Карточка
+                      {t.cardBtn}
                     </Link>
                     <button
                       type="button"
@@ -241,7 +243,7 @@ export default function ServerManagementList({ canManage }) {
                           : openMetricBox(server)
                       }
                     >
-                      + Метрика
+                      {t.addMetricBtn}
                     </button>
                     {canManage && (
                       <>
@@ -252,7 +254,7 @@ export default function ServerManagementList({ canManage }) {
                             isEditing ? cancelEdit() : startEdit(server)
                           }
                         >
-                          Изменить
+                          {t.editBtn}
                         </button>
                         <button
                           type="button"
@@ -263,7 +265,7 @@ export default function ServerManagementList({ canManage }) {
                           }}
                           onClick={() => handleDelete(server)}
                         >
-                          Удалить
+                          {t.deleteBtn}
                         </button>
                       </>
                     )}
@@ -281,7 +283,7 @@ export default function ServerManagementList({ canManage }) {
                     }}
                   >
                     <div style={{ fontWeight: 600, marginBottom: 10 }}>
-                      Новый замер для {server.name}
+                      {t.newMetricFor} {server.name}
                     </div>
 
                     {metricFormError && (
@@ -298,7 +300,7 @@ export default function ServerManagementList({ canManage }) {
 
                     <div className="grid-2">
                       <div className="field">
-                        <label>CPU (%)</label>
+                        <label>{t.cpu} (%)</label>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -317,7 +319,7 @@ export default function ServerManagementList({ canManage }) {
                       </div>
 
                       <div className="field">
-                        <label>RAM (%)</label>
+                        <label>{t.ram} (%)</label>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -336,7 +338,7 @@ export default function ServerManagementList({ canManage }) {
                       </div>
 
                       <div className="field">
-                        <label>Disk (%)</label>
+                        <label>{t.diskShort} (%)</label>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -355,7 +357,7 @@ export default function ServerManagementList({ canManage }) {
                       </div>
 
                       <div className="field">
-                        <label>Network (Kbps)</label>
+                        <label>{t.networkKbpsLabel}</label>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -380,14 +382,14 @@ export default function ServerManagementList({ canManage }) {
 
                     <div style={{ display: "flex", gap: 10 }}>
                       <button type="submit" className="btn btn-primary">
-                        Сохранить замер
+                        {t.saveMetricBtn}
                       </button>
                       <button
                         type="button"
                         className="btn btn-secondary"
                         onClick={() => setMetricServerId(null)}
                       >
-                        Закрыть
+                        {t.closeBtn}
                       </button>
                     </div>
                   </form>
@@ -404,7 +406,7 @@ export default function ServerManagementList({ canManage }) {
                     }}
                   >
                     <div style={{ fontWeight: 600, marginBottom: 10 }}>
-                      Редактирование узла
+                      {t.editNodeTitle}
                     </div>
 
                     {editFormError && (
@@ -421,7 +423,7 @@ export default function ServerManagementList({ canManage }) {
 
                     <div className="grid-2">
                       <div className="field">
-                        <label>Имя узла</label>
+                        <label>{t.nodeName}</label>
                         <input
                           type="text"
                           maxLength={FIELD_MAX_LENGTHS.name}
@@ -439,7 +441,7 @@ export default function ServerManagementList({ canManage }) {
                       </div>
 
                       <div className="field">
-                        <label>IP-адрес</label>
+                        <label>{t.ipAddress}</label>
                         <input
                           type="text"
                           maxLength={FIELD_MAX_LENGTHS.ip}
@@ -455,7 +457,7 @@ export default function ServerManagementList({ canManage }) {
                       </div>
 
                       <div className="field">
-                        <label>ОС</label>
+                        <label>{t.osShort}</label>
                         <input
                           type="text"
                           maxLength={FIELD_MAX_LENGTHS.os}
@@ -471,7 +473,7 @@ export default function ServerManagementList({ canManage }) {
                       </div>
 
                       <div className="field">
-                        <label>Регион</label>
+                        <label>{t.region}</label>
                         <input
                           type="text"
                           maxLength={FIELD_MAX_LENGTHS.region}
@@ -489,7 +491,7 @@ export default function ServerManagementList({ canManage }) {
                       </div>
 
                       <div className="field">
-                        <label>CPU (%)</label>
+                        <label>{t.cpu} (%)</label>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -506,7 +508,7 @@ export default function ServerManagementList({ canManage }) {
                       </div>
 
                       <div className="field">
-                        <label>RAM (%)</label>
+                        <label>{t.ram} (%)</label>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -523,7 +525,7 @@ export default function ServerManagementList({ canManage }) {
                       </div>
 
                       <div className="field">
-                        <label>Disk (%)</label>
+                        <label>{t.diskShort} (%)</label>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -540,7 +542,7 @@ export default function ServerManagementList({ canManage }) {
                       </div>
 
                       <div className="field">
-                        <label>Network (Kbps)</label>
+                        <label>{t.networkKbpsLabel}</label>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -565,14 +567,14 @@ export default function ServerManagementList({ canManage }) {
 
                     <div style={{ display: "flex", gap: 10 }}>
                       <button type="submit" className="btn btn-primary">
-                        Сохранить
+                        {t.saveBtn}
                       </button>
                       <button
                         type="button"
                         className="btn btn-secondary"
                         onClick={cancelEdit}
                       >
-                        Отмена
+                        {t.cancelBtn}
                       </button>
                     </div>
                   </form>

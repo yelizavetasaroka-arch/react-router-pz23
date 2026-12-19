@@ -13,12 +13,12 @@ export default function CatalogItemPage() {
   if (!server) {
     return (
       <div className="card">
-        <h1 className="page-title">Узел не найден</h1>
+        <h1 className="page-title">{t.nodeNotFound}</h1>
         <p className="page-subtitle" style={{ marginBottom: 18 }}>
-          Сервер с идентификатором <strong>{id}</strong> отсутствует в каталоге.
+          <strong>{id}</strong> {t.nodeNotFoundText}
         </p>
         <Link to="/catalog" className="btn btn-primary">
-          Вернуться в каталог
+          {t.returnToCatalog}
         </Link>
       </div>
     );
@@ -39,14 +39,14 @@ export default function CatalogItemPage() {
       <div className="page-header">
         <h1 className="page-title">{server.name}</h1>
         <p className="page-subtitle">
-          Детальная карточка узла · параметр маршрута <code>id = {id}</code>
+          {t.itemSubtitlePrefix} <code>id = {id}</code>
         </p>
       </div>
 
       <div className="card" style={{ marginBottom: 20 }}>
         <div className="card-top">
           <div>
-            <strong>IP-адрес:</strong> {server.ip}
+            <strong>{t.ipAddress}:</strong> {server.ip}
           </div>
           <span
             className={
@@ -63,27 +63,27 @@ export default function CatalogItemPage() {
 
         <div className="kv-list">
           <div className="kv-box">
-            <span>Операционная система</span>
+            <span>{t.osLabel}</span>
             <strong>{server.os}</strong>
           </div>
           <div className="kv-box">
-            <span>Загрузка CPU</span>
+            <span>{t.cpuLoad}</span>
             <strong>{server.cpu}%</strong>
           </div>
           <div className="kv-box">
-            <span>Использование RAM</span>
+            <span>{t.ramUsage}</span>
             <strong>{server.ram}%</strong>
           </div>
           <div className="kv-box">
-            <span>Занято на диске</span>
+            <span>{t.diskUsed}</span>
             <strong>{server.disk}%</strong>
           </div>
           <div className="kv-box">
-            <span>Сетевой трафик</span>
+            <span>{t.networkTraffic}</span>
             <strong>{server.networkKbps} Kbps</strong>
           </div>
           <div className="kv-box">
-            <span>Регион</span>
+            <span>{t.region}</span>
             <strong>{server.region}</strong>
           </div>
         </div>
@@ -99,22 +99,22 @@ export default function CatalogItemPage() {
             <span>{isSaved ? t.removeFromWatchlist : t.addToWatchlist}</span>
           </button>
           <Link to="/catalog" className="btn btn-secondary">
-            Назад к каталогу
+            {t.backToCatalog}
           </Link>
         </div>
       </div>
 
       <div className="card">
-        <h2 style={{ marginTop: 0, fontSize: 18 }}>История замеров метрик</h2>
+        <h2 style={{ marginTop: 0, fontSize: 18 }}>{t.metricsHistory}</h2>
         <div className="kv-list" style={{ marginBottom: 0 }}>
           {server.metricsHistory.map((item) => (
             <div key={item.id} className="kv-box">
               <span>{item.timestamp}</span>
               <strong>
-                CPU {item.cpu}% · RAM {item.ram}%
+                {t.cpu} {item.cpu}% · {t.ram} {item.ram}%
               </strong>
               <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
-                Disk {item.disk}% · Net {item.networkKbps} Kbps
+                {t.diskShort} {item.disk}% · {t.netShort} {item.networkKbps} Kbps
               </div>
             </div>
           ))}

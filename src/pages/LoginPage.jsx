@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { usePreferences } from "../context/PreferencesContext";
 import { registerUser, verifyUserCredentials } from "../data/usersStore";
 import {
   FIELD_MAX_LENGTHS,
@@ -15,10 +16,11 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const { login } = useAuth();
+  const { t } = usePreferences();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const redirectTo = location.state?.from?.pathname || "/profile";
+  const redirectTo = location.state?.from?.pathname || "/";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,13 +42,13 @@ export default function LoginPage() {
       }
       setMode("login");
       setPassword("");
-      setInfo("Пользователь сохранён в users.json. Теперь войдите.");
+      setInfo(t.userSavedInfo);
       return;
     }
 
     const check = await verifyUserCredentials({ email, password });
     if (!check.ok) {
-      setError("Неверная почта или пароль.");
+      setError(t.invalidCredentials);
       return;
     }
 
@@ -58,7 +60,7 @@ export default function LoginPage() {
     <div>
       <div className="page-header">
         <h1 className="page-title">
-          {mode === "login" ? "Вход" : "Регистрация"}
+          {mode === "login" ? t.loginTitle : t.register}
         </h1>
       </div>
 
@@ -73,7 +75,7 @@ export default function LoginPage() {
               setInfo("");
             }}
           >
-            Вход
+            {t.loginTitle}
           </button>
           <button
             type="button"
@@ -84,7 +86,7 @@ export default function LoginPage() {
               setInfo("");
             }}
           >
-            Регистрация
+            {t.register}
           </button>
         </div>
 
@@ -100,7 +102,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="field">
-            <label htmlFor="email">Электронная почта</label>
+            <label htmlFor="email">{t.emailLabel}</label>
             <input
               id="email"
               type="email"
@@ -111,7 +113,7 @@ export default function LoginPage() {
           </div>
 
           <div className="field">
-            <label htmlFor="password">Пароль</label>
+            <label htmlFor="password">{t.passwordLabel}</label>
             <input
               id="password"
               type="password"
@@ -124,7 +126,7 @@ export default function LoginPage() {
           </div>
 
           <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
-            {mode === "login" ? "Войти" : "Зарегистрироваться"}
+            {mode === "login" ? t.submitLogin : t.submitRegister}
           </button>
         </form>
       </div>

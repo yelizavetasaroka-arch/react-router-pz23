@@ -6,5 +6,9 @@
   {
     "email": "user1@example.com",
     "credentialsHash": "dee349a425e5e69411eccf3dd67ebee12b2977f90b32fa9666f973b0c3faf2e4"
+  },
+  {
+    "email": "user2@example.com",
+    "credentialsHash": "eaaf15eb197a979415657976ee51273a0aa48a1ef4966f21ff15f9d20755b806"
   }
 ]

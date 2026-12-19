@@ -15,11 +15,11 @@ import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
   return (
-    <PreferencesProvider>
-      <WatchlistProvider>
-        <AuthProvider>
-          <ServersProvider>
-            <BrowserRouter>
+    <BrowserRouter>
+      <AuthProvider>
+        <PreferencesProvider>
+          <WatchlistProvider>
+            <ServersProvider>
               <Routes>
                 <Route path="/" element={<Layout />}>
                   <Route index element={<HomePage />} />
@@ -38,10 +38,10 @@ export default function App() {
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>
               </Routes>
-            </BrowserRouter>
-          </ServersProvider>
-        </AuthProvider>
-      </WatchlistProvider>
-    </PreferencesProvider>
+            </ServersProvider>
+          </WatchlistProvider>
+        </PreferencesProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

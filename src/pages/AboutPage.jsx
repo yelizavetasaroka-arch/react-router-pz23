@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { useServers } from "../context/ServersContext";
+import { usePreferences } from "../context/PreferencesContext";
 
 export default function AboutPage() {
   const { servers } = useServers();
+  const { t } = usePreferences();
 
   const avgCpu =
     servers.length > 0
@@ -15,21 +17,16 @@ export default function AboutPage() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">О системе ServerPulse Monitor</h1>
-        <p className="page-subtitle">
-          Клиентский интерфейс мониторинга серверных узлов, метрик нагрузки и
-          ролевого управления инфраструктурой.
-        </p>
+        <h1 className="page-title">{t.aboutTitle}</h1>
+        <p className="page-subtitle">{t.aboutSubtitle}</p>
       </div>
 
       <section className="card" style={{ marginBottom: 20 }}>
         <div className="card-top">
           <div>
-            <h2 style={{ margin: 0, fontSize: 20 }}>Назначение платформы</h2>
+            <h2 style={{ margin: 0, fontSize: 20 }}>{t.purposeTitle}</h2>
             <p style={{ color: "var(--muted)", margin: "6px 0 0", fontSize: 14 }}>
-              Веб-приложение позволяет отслеживать состояние серверов, фиксировать
-              новые замеры ресурсов и управлять составом узлов без перезагрузки
-              страницы.
+              {t.purposeText}
             </p>
           </div>
           <span className="badge badge-ok">SPA · React Router v6</span>
@@ -37,19 +34,19 @@ export default function AboutPage() {
 
         <div className="kv-list" style={{ marginBottom: 0 }}>
           <div className="kv-box">
-            <span>Узлов в мониторинге</span>
+            <span>{t.nodesInMonitoring}</span>
             <strong>{servers.length}</strong>
           </div>
           <div className="kv-box">
-            <span>Средняя загрузка CPU</span>
+            <span>{t.avgCpuLoad}</span>
             <strong>{avgCpu}%</strong>
           </div>
           <div className="kv-box">
-            <span>Порог критической нагрузки</span>
+            <span>{t.critThreshold}</span>
             <strong>CPU ≥ 85%</strong>
           </div>
           <div className="kv-box">
-            <span>Порог предупреждения</span>
+            <span>{t.warnThreshold}</span>
             <strong>CPU ≥ 70%</strong>
           </div>
         </div>
@@ -57,9 +54,7 @@ export default function AboutPage() {
 
       <section className="grid-2" style={{ marginBottom: 20 }}>
         <div className="card">
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>
-            Возможности интерфейса
-          </h2>
+          <h2 style={{ marginTop: 0, fontSize: 18 }}>{t.featuresTitle}</h2>
           <ul
             style={{
               margin: "12px 0 0",
@@ -72,32 +67,26 @@ export default function AboutPage() {
             }}
           >
             <li>
-              <strong style={{ color: "var(--text)" }}>Каталог и карточки:</strong>{" "}
-              обзор узлов, индикаторы CPU/RAM, детальные параметры и история
-              замеров по динамическому адресу <code>/catalog/:id</code>.
+              <strong style={{ color: "var(--text)" }}>{t.featCatalogTitle}</strong>{" "}
+              {t.featCatalogText} <code>/catalog/:id</code>.
             </li>
             <li>
-              <strong style={{ color: "var(--text)" }}>Добавление метрик:</strong>{" "}
-              фиксация новых показателей CPU, RAM, Disk и Network с
-              автоматическим пересчётом статуса узла.
+              <strong style={{ color: "var(--text)" }}>{t.featMetricsTitle}</strong>{" "}
+              {t.featMetricsText}
             </li>
             <li>
-              <strong style={{ color: "var(--text)" }}>
-                Управление узлами (admin):
-              </strong>{" "}
-              создание, редактирование и удаление серверов в защищённой панели
-              управления.
+              <strong style={{ color: "var(--text)" }}>{t.featAdminTitle}</strong>{" "}
+              {t.featAdminText}
             </li>
             <li>
-              <strong style={{ color: "var(--text)" }}>Валидация полей:</strong>{" "}
-              ограничение длины ввода, проверка IPv4 и числовых диапазонов в
-              реальном времени.
+              <strong style={{ color: "var(--text)" }}>{t.featValidationTitle}</strong>{" "}
+              {t.featValidationText}
             </li>
           </ul>
         </div>
 
         <div className="card">
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>Разделы и доступ</h2>
+          <h2 style={{ marginTop: 0, fontSize: 18 }}>{t.sectionsTitle}</h2>
           <div
             style={{
               display: "flex",
@@ -108,16 +97,16 @@ export default function AboutPage() {
             }}
           >
             <div className="kv-box" style={{ padding: 12 }}>
-              <span>Публичные разделы</span>
-              <strong>Главная (/), Каталог (/catalog), О проекте (/about)</strong>
+              <span>{t.publicSections}</span>
+              <strong>{t.publicSectionsValue}</strong>
             </div>
             <div className="kv-box" style={{ padding: 12 }}>
-              <span>Авторизация и редиректы</span>
-              <strong>Вход (/login) с возвратом на запрошенный маршрут</strong>
+              <span>{t.authRedirects}</span>
+              <strong>{t.authRedirectsValue}</strong>
             </div>
             <div className="kv-box" style={{ padding: 12 }}>
-              <span>Защищённый раздел</span>
-              <strong>Панель управления (/dashboard) по флагу isAuth</strong>
+              <span>{t.protectedSection}</span>
+              <strong>{t.protectedSectionValue}</strong>
             </div>
           </div>
         </div>
@@ -134,18 +123,17 @@ export default function AboutPage() {
           }}
         >
           <div>
-            <strong>Готова проверить работу узлов и метрик?</strong>
+            <strong>{t.readyCtaTitle}</strong>
             <div style={{ fontSize: 13, color: "var(--muted)" }}>
-              Перейдите в каталог серверов или откройте защищённую панель
-              управления.
+              {t.readyCtaSubtitle}
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <Link to="/catalog" className="btn btn-primary">
-              Каталог серверов
+              {t.serverCatalogBtn}
             </Link>
             <Link to="/dashboard" className="btn btn-secondary">
-              Панель управления
+              {t.dashboard}
             </Link>
           </div>
         </div>

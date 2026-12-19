@@ -27,9 +27,7 @@ export default function CatalogPage() {
     <div>
       <div className="page-header">
         <h1 className="page-title">{t.catalog}</h1>
-        <p className="page-subtitle">
-          Выберите узел для просмотра подробных метрик и параметров подключения.
-        </p>
+        <p className="page-subtitle">{t.catalogSubtitle}</p>
       </div>
 
       <div className="grid-2">
@@ -52,7 +50,7 @@ export default function CatalogPage() {
 
               <div className="metric-row">
                 <div className="metric-head">
-                  <span className="metric-label">CPU</span>
+                  <span className="metric-label">{t.cpu}</span>
                   <span className="metric-value">{server.cpu}%</span>
                 </div>
                 <div className="progress-track">
@@ -65,7 +63,7 @@ export default function CatalogPage() {
 
               <div className="metric-row">
                 <div className="metric-head">
-                  <span className="metric-label">RAM</span>
+                  <span className="metric-label">{t.ram}</span>
                   <span className="metric-value">{server.ram}%</span>
                 </div>
                 <div className="progress-track">
@@ -78,7 +76,7 @@ export default function CatalogPage() {
 
               <div className="card-footer">
                 <span style={{ fontSize: 13, color: "var(--muted)" }}>
-                  Регион: {server.region}
+                  {t.region}: {server.region}
                 </span>
                 <div className="card-actions">
                   <button
@@ -91,7 +89,7 @@ export default function CatalogPage() {
                     {isSaved ? "♥" : "♡"}
                   </button>
                   <Link to={`/catalog/${server.id}`} className="btn btn-secondary">
-                    Подробнее
+                    {t.details}
                   </Link>
                 </div>
               </div>
